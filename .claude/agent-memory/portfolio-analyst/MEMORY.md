@@ -1,0 +1,3 @@
+- [System Python, no venv](project_system_python_no_venv.md) — venv deliberately disabled; scripts must work without it
+- [Project gotchas](project_gotchas.md) — Streamlit stale modules, no `python -I`, one ISIN per call, symbol_map vs snapshots
+- [Self-analysis use](user_self_analysis_purpose.md) — user's own portfolio, analysed for personal self-analysis only

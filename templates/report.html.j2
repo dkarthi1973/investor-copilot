@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor Portfolio Review</title>
+<style>
+:root{--ink:#1d2433;--mute:#5b6577;--line:#e3e6ec;--bg:#fafbfc;--hi:#b42318;--med:#b54708;--low:#175cd3;--ok:#067647}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);margin:0}
+main{max-width:1200px;margin:0 auto;padding:32px 20px}
+h1{margin:0 0 4px;font-size:26px} h2{margin:36px 0 12px;font-size:19px} .mute{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi b{display:block;font-size:22px;margin-top:4px} .pos{color:var(--ok)} .neg{color:var(--hi)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{background:#f3f5f8;font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sev{font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px;color:#fff}
+.HIGH{background:var(--hi)}.MEDIUM{background:var(--med)}.LOW{background:var(--low)}.INFO{background:#667085}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 2px;background:var(--line)}
+.legend span{margin-right:14px;font-size:13px} .narr{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 18px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Investor Portfolio Review</h1>
+<div class="mute">Generated {{ generated }} · ICICI Direct (stocks) + Zerodha Coin (mutual funds)</div>
+<div class="kpis">
+ <div class="kpi">Current value<b>{{ s.current_value | inr }}</b></div>
+ <div class="kpi">Invested<b>{{ s.invested | inr }}</b></div>
+ <div class="kpi">Unrealised P&amp;L<b class="{{ 'pos' if s.pnl >= 0 else 'neg' }}">{{ s.pnl | inr }} ({{ s.pnl_pct }}%)</b></div>
+ <div class="kpi">Holdings<b>{{ s.n_stocks }} stocks · {{ s.n_funds }} funds</b></div>
+</div>
+{% set palette = ['#3b5bdb','#0ca678','#f08c00','#ae3ec9','#e8590c','#1098ad','#5c940d','#868e96'] %}
+<h2>Mutual fund buckets</h2>
+<div class="bar">{% for k, v in s.mf_buckets.items() %}<div style="width:{{ v }}%;background:{{ palette[loop.index0 % 8] }}" title="{{ k }} {{ v }}%"></div>{% endfor %}</div>
+<div class="legend">{% for k, v in s.mf_buckets.items() %}<span><b style="color:{{ palette[loop.index0 % 8] }}">■</b> {{ k }} {{ v }}%</span>{% endfor %}</div>
+<h2>Direct-equity sectors</h2>
+<div class="legend">{% for k, v in s.equity_sectors.items() %}<span>{{ k }} <b>{{ v }}%</b></span>{% endfor %}</div>
+{% if r.narrative %}<h2>Analyst narrative</h2><div class="narr">{{ r.narrative }}</div>{% endif %}
+<h2>Flags</h2>
+<table><tr><th>Severity</th><th>Finding</th><th>Suggested action</th></tr>
+{% for f in r.flags %}<tr><td><span class="sev {{ f.severity }}">{{ f.severity }}</span><div class="mute">{{ f.code }}</div></td><td>{{ f.message }}</td><td>{{ f.action }}</td></tr>{% endfor %}
+</table>
+<h2>Stocks: ICICI Direct</h2>
+<table><tr><th>Stock</th><th>Qty</th><th>Avg</th><th>LTP</th><th>Value</th><th>P&amp;L %</th><th>PE</th><th>PEG</th><th>ROE</th><th>ROCE</th><th>Promoter %</th><th>BV</th><th>EPS</th><th>Score</th></tr>
+{% for h in eq %}{% set f = fund.get(h.isin) %}{% set sc = scores.get(h.isin) %}
+<tr><td>{{ h.name }}</td><td class="n">{{ h.qty | int }}</td><td class="n">{{ h.avg_cost | fmt }}</td><td class="n">{{ h.ltp | fmt }}</td><td class="n">{{ h.current_value | inr }}</td>
+<td class="n {{ 'pos' if h.pnl_pct >= 0 else 'neg' }}">{{ h.pnl_pct | fmt }}</td>
+{% for k in ['pe','peg','roe','roce','promoter_holding','book_value','eps'] %}<td class="n">{{ (f[k] | fmt) if f else '-' }}</td>{% endfor %}
+<td>{{ sc.label }}{% if sc.score %} ({{ sc.score }}){% endif %}</td></tr>{% endfor %}
+</table>
+<h2>Sector-wise invested and gain / loss (stocks)</h2>
+{% if totals %}<table><tr><th>Sector</th><th>Stocks</th><th>Invested</th><th>Current value</th><th>Gains</th><th>Losses</th><th>Net unrealised</th><th>Net %</th><th>% of stock value</th><th>In profit</th><th>In loss</th></tr>
+{% for r in totals %}<tr{% if loop.last %} style="font-weight:700"{% endif %}><td>{{ r.sector }}</td><td class="n">{{ r.stocks }}</td>
+{% for k in ['invested','current_value','gains','losses'] %}<td class="n">{{ r[k] | inr }}</td>{% endfor %}
+<td class="n {{ 'pos' if r.pnl >= 0 else 'neg' }}">{{ r.pnl | inr }}</td>
+<td class="n {{ 'pos' if r.pnl >= 0 else 'neg' }}">{{ r.pnl_pct | fmt }}</td><td class="n">{{ r.weight_pct | fmt }}</td>
+<td class="n">{{ r.in_profit }}</td><td class="n">{{ r.in_loss }}</td></tr>{% endfor %}
+</table><p class="mute">All gains and losses are unrealised (on shares still held). Realised profit is not available: the holdings file has no sale transactions. Direct stocks only.</p>{% else %}<p class="mute">No direct stocks in this snapshot.</p>{% endif %}
+<h2>Best and worst stocks by fundamentals score</h2>
+{% if ranked %}<table><tr><th>List</th><th>#</th><th>Stock</th><th>Sector</th><th>Score</th><th>PE</th><th>PEG</th><th>ROE %</th><th>ROCE %</th><th>P&amp;L %</th><th>Value</th></tr>
+{% for r in ranked %}<tr><td>{{ r.list }}</td><td class="n">{{ r.rank }}</td><td>{{ r.name }}</td><td>{{ r.sector }}</td><td class="n">{{ r.score }}</td>
+{% for k in ['pe','peg','roe','roce','pnl_pct'] %}<td class="n">{{ r[k] | fmt }}</td>{% endfor %}<td class="n">{{ r.current_value | inr }}</td></tr>{% endfor %}
+</table>{% else %}<p class="mute">No scored stocks (fundamentals not fetched).</p>{% endif %}
+<h2>Attractive PE and PEG by sector</h2>
+{% if picks %}<table><tr><th>Sector</th><th>Stock</th><th>PE</th><th>Sector median PE</th><th>PEG</th><th>Score</th><th>ROE %</th><th>ROCE %</th><th>P&amp;L %</th><th>Value</th></tr>
+{% for r in picks %}<tr><td>{{ r.sector }}</td><td>{{ r.name }}</td>
+{% for k in ['pe','sector_median_pe','peg'] %}<td class="n">{{ r[k] | fmt }}</td>{% endfor %}<td class="n">{{ r.score }}</td>
+{% for k in ['roe','roce','pnl_pct'] %}<td class="n">{{ r[k] | fmt }}</td>{% endfor %}<td class="n">{{ r.current_value | inr }}</td></tr>{% endfor %}
+</table>{% else %}<p class="mute">No stock passes the screen.</p>{% endif %}
+<p class="mute">Attractive = PEG above 0 and at most {{ screen.max_peg }}, PE at most {{ screen.pe_vs_sector_median }} x the median PE of your stocks in the sector, score at least {{ screen.min_score }}; up to {{ screen.per_sector }} per sector, sectors with fewer than {{ screen.min_sector_stocks }} stocks with a PE skipped. A low PE or PEG can reflect one-off profits or real risk. These screen only what you hold, to evaluate. They are not buy or sell advice.</p>
+<h2>Mutual funds: Zerodha Coin</h2>
+<table><tr><th>Fund</th><th>Bucket</th><th>Value</th><th>Weight</th><th>P&amp;L %</th><th>NAV</th><th>NAV date</th><th>Expense %</th><th>Expense as of</th><th>1y</th><th>3y CAGR</th><th>5y CAGR</th><th>Max DD 3y</th><th>Research</th></tr>
+{% for h in mf %}{% set m = mfm.get(h.isin) %}
+<tr><td>{{ h.name | replace(' - DIRECT PLAN','') }}</td><td>{{ h.bucket }}</td><td class="n">{{ h.current_value | inr }}</td><td class="n">{{ h.weight_pct }}%</td>
+<td class="n {{ 'pos' if h.pnl_pct >= 0 else 'neg' }}">{{ h.pnl_pct | fmt }}</td>
+<td class="n">{{ m.nav if m and m.nav else '-' }}</td><td>{{ m.nav_date if m and m.nav_date else '-' }}</td><td class="n">{{ (m.expense_ratio | fmt) if m else '-' }}</td><td>{{ m.expense_as_of if m and m.expense_as_of else '-' }}</td>
+{% for k in ['ret_1y','cagr_3y','cagr_5y','max_drawdown_3y'] %}<td class="n">{{ (m[k] | fmt) if m else '-' }}</td>{% endfor %}
+<td><a href="{{ h.links.valueresearch }}">Value Research</a> · <a href="{{ h.links.tickertape }}">Tickertape</a></td></tr>{% endfor %}
+</table>
+<h2>Rolling returns (average annualised %)</h2>
+<table><tr><th>Fund</th><th>1y rolling</th><th>Windows</th><th>3y rolling</th><th>Windows</th><th>5y rolling</th><th>Windows</th></tr>
+{% for h in mf %}{% set m = mfm.get(h.isin) %}
+<tr><td>{{ h.name | replace(' - DIRECT PLAN','') }}</td>{% for y in ['1','3','5'] %}<td class="n">{{ (m['roll_' ~ y ~ 'y'] | fmt) if m else '-' }}</td><td class="n">{{ m['roll_' ~ y ~ 'y_n'] if m else '-' }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+<p class="mute">Mean of every 1, 3 or 5-year window in each fund's NAV history. History length differs by fund. Expense ratios are hand-filled in config/mf_manual.yaml.</p>
+<p class="mute" style="margin-top:28px">Educational analysis from your holdings file and public data (screener.in, AMFI, mfapi.in). Not investment advice. Check the tax impact (LTCG/STCG) and exit loads before any switch.</p>
+</main></body></html>

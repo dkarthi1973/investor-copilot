@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "agent": "portfolio-analyst",
+  "permissions": {
+    "allow": [
+      "Bash(python -m investor.cli *)",
+      "Bash(python3 -m investor.cli *)",
+      "Bash(pytest *)",
+      "Read(./data/output/**)",
+      "WebFetch(domain:www.screener.in)",
+      "WebFetch(domain:www.valueresearchonline.com)",
+      "WebFetch(domain:www.tickertape.in)"
+    ],
+    "ask": [
+      "Edit(./config/rules.yaml)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./data/input/**)",
+      "Write(./data/input/**)"
+    ]
+  },
+  "allowedHttpHookUrls": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_context.py\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/prompt_privacy.py\"", "timeout": 5 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py\"", "timeout": 5 }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_files.py\"", "timeout": 5 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(python -m investor.cli *)",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/audit_log.py\"",
+            "timeout": 5
+          },
+          {
+            "type": "http",
+            "if": "Bash(python -m investor.cli report *)",
+            "url": "http://localhost:8000/webhooks/claude",
+            "headers": { "Authorization": "Bearer $WEBHOOK_TOKEN" },
+            "allowedEnvVars": ["WEBHOOK_TOKEN"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8000/webhooks/claude",
+            "headers": { "Authorization": "Bearer $WEBHOOK_TOKEN" },
+            "allowedEnvVars": ["WEBHOOK_TOKEN"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

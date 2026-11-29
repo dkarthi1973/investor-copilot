@@ -1,0 +1,99 @@
+# Hand-filled mutual-fund data. Edit the values, then run: python -m investor.cli report
+# expense_ratio: Direct Plan TER in percent (e.g. 0.45). Leave null if unknown.
+# as_of: month the figure was published, in quotes (e.g. "2026-10").
+funds:
+  INF846K01J46:   # AXIS LARGE & MID CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/axis-large--mid-cap-fund-M_AXGG
+    expense_ratio: 0.55
+    as_of: "2026-11"
+  INF846K01DP8:   # AXIS LARGE CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/axis-large-cap-fund-M_AXLB
+    expense_ratio: 0.63
+    as_of: "2026-11"
+  INF846KA1549:   # AXIS NIFTY CAPITAL MARKETS INDEX FUND - DIRECT PLAN
+    expense_ratio: null
+    as_of: null
+  INF846KA1523:   # AXIS NIFTY INDIA DEFENCE INDEX FUND - DIRECT PLAN
+    expense_ratio: null
+    as_of: null
+  INF194KB1AL4:   # BANDHAN SMALL CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/bandhan-small-cap-fund-M_IDFM
+    expense_ratio: 0.40
+    as_of: "2026-11"
+  INF760K01FR2:   # CANARA ROBECO LARGE CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/canara-rob-large-cap-fund-M_CANY
+    expense_ratio: 0.48
+    as_of: "2026-11"
+  INF754K01SK3:   # EDELWEISS TECHNOLOGY FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    expense_ratio: 0.64
+    as_of: "2026-11"
+  INF179K01XQ0:   # HDFC MID CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/hdfc-mid-cap-fund-M_HDCMS
+    expense_ratio: 0.60
+    as_of: "2026-11"
+  INF179KC1HO1:   # HDFC PHARMA AND HEALTHCARE FUND - DIRECT PLAN
+    expense_ratio: null
+    as_of: null
+  INF109KC1P24:   # ICICI PRUDENTIAL BUSINESS CYCLE FUND - DIRECT PLAN
+    expense_ratio: null
+    as_of: null
+  INF174KA1HV3:   # KOTAK MULTI CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/kotak-multi-cap-fund-M_KOTMU
+    expense_ratio: 0.42
+    as_of: "2026-11"
+  INF174K01KT2:   # KOTAK SMALL CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/kotak-small-cap-fund-M_KOSM
+    expense_ratio: 0.51
+    as_of: "2026-11"
+  INF174KA1FQ7:   # KOTAK US SPECIFIC EQUITY PASSIVE FOF - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/kotak-us-specific-equity-passive-fof-M_KOS1
+    expense_ratio: 0.29
+    as_of: "2026-11"
+  INF769K01BI1:   # MIRAE ASSET LARGE & MIDCAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 26 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/mirae-asset-large--midcap-fund-M_MISM
+    expense_ratio: 0.52
+    as_of: "2026-11"
+  INF247L01445:   # MOTILAL OSWAL MIDCAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/motilal-oswal-midcap-fund-M_MOLS
+    expense_ratio: 0.67
+    as_of: "2026-11"
+  INF247L01718:   # MOTILAL OSWAL NASDAQ 100 FUND OF FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/motilal-oswal-nasdaq-100-fof-M_MOT1
+    expense_ratio: 0.16
+    as_of: "2026-11"
+  INF247L01CW5:   # MOTILAL OSWAL NIFTY INDIA DEFENCE INDEX FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/motilal-oswal-nifty-india-defence-index-fund-M_MOOY
+    expense_ratio: 0.40
+    as_of: "2026-11"
+  INF247L01916:   # MOTILAL OSWAL NIFTY MIDCAP 150 INDEX FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/motilal-oswal-nifty-midcap-150-index-fund-M_MOTY
+    expense_ratio: 0.23
+    as_of: "2026-11"
+  INF204KC1303:   # NIPPON INDIA TAIWAN EQUITY FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/nippon-india-taiwan-equity-fund-M_NIWY
+    expense_ratio: 0.82
+    as_of: "2026-11"
+  INF879O01027:   # PARAG PARIKH FLEXI CAP FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    # https://www.tickertape.in/mutualfunds/parag-parikh-flexi-cap-fund-M_PARO
+    expense_ratio: 0.53
+    as_of: "2026-11"
+  INF277K01Z77:   # TATA DIGITAL INDIA FUND - DIRECT PLAN
+    # Tickertape BASE expense ratio, Direct plan, dated 27 Nov 2026 (not an AMFI total TER)
+    expense_ratio: 0.49
+    as_of: "2026-11"

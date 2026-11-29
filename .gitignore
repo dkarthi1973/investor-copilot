@@ -1,0 +1,12 @@
+.env
+data/input/*
+!data/input/.gitkeep
+data/output/
+data/*.db
+data/audit.jsonl
+__pycache__/
+.claude/settings.local.json
+.pytest_cache/
+*.pyc
+.venv/
+tests/fixtures/*.xlsx

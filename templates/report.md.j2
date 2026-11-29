@@ -1,0 +1,101 @@
+# Investor Portfolio Review
+_Generated {{ generated }} · ICICI Direct (stocks) + Zerodha Coin (mutual funds)_
+
+## 1. Snapshot
+| Metric | Value |
+|---|---|
+| Invested | {{ s.invested | inr }} |
+| Current value | {{ s.current_value | inr }} |
+| Unrealised P&L | {{ s.pnl | inr }} ({{ s.pnl_pct | fmt('%') }}) |
+| Direct equity | {{ s.equity_value | inr }} · {{ s.n_stocks }} stocks |
+| Mutual funds | {{ s.mf_value | inr }} · {{ s.n_funds }} funds |
+
+**Asset split:** {% for k, v in s.allocation.items() %}{{ k }} {{ v }}%{% if not loop.last %} · {% endif %}{% endfor %}
+
+
+**MF buckets (% of MF):** {% for k, v in s.mf_buckets.items() %}{{ k }} {{ v }}%{% if not loop.last %} · {% endif %}{% endfor %}
+
+
+**Stock sectors (% of direct equity):** {% for k, v in s.equity_sectors.items() %}{{ k }} {{ v }}%{% if not loop.last %} · {% endif %}{% endfor %}
+
+
+
+{% if r.narrative %}
+## 2. Analyst narrative
+{{ r.narrative }}
+{% endif %}
+
+## 3. Flags (rule-based, see config/rules.yaml)
+| Sev | Code | Finding | Suggested action |
+|---|---|---|---|
+{% for f in r.flags %}
+| {{ f.severity }} | {{ f.code }} | {{ f.message }} | {{ f.action }} |
+{% endfor %}
+
+## 4. Stocks: ICICI Direct
+| Stock | Qty | Avg | LTP | Value | P&L % | PE | PEG | ROE | ROCE | Promoter % | BV | EPS | Score |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+{% for h in eq %}
+{% set f = fund.get(h.isin) %}{% set sc = scores.get(h.isin) %}
+| {{ h.name }} | {{ h.qty | int }} | {{ h.avg_cost | fmt }} | {{ h.ltp | fmt }} | {{ h.current_value | inr }} | {{ h.pnl_pct | fmt }} | {{ f.pe | fmt if f else '-' }} | {{ f.peg | fmt if f else '-' }} | {{ f.roe | fmt if f else '-' }} | {{ f.roce | fmt if f else '-' }} | {{ f.promoter_holding | fmt if f else '-' }} | {{ f.book_value | fmt if f else '-' }} | {{ f.eps | fmt if f else '-' }} | {{ sc.label }}{% if sc.score %} ({{ sc.score }}){% endif %} |
+{% endfor %}
+
+{% if not fund %}_Fundamentals not fetched (offline run). Run `python -m investor.cli fundamentals` to pull Screener ratios._{% endif %}
+
+### Sector-wise invested and gain / loss (stocks)
+{% if totals %}
+| Sector | Stocks | Invested | Current value | Gains | Losses | Net unrealised | Net % | % of stock value | In profit | In loss |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+{% for r in totals %}
+| {{ r.sector }} | {{ r.stocks }} | {{ r.invested | inr }} | {{ r.current_value | inr }} | {{ r.gains | inr }} | {{ r.losses | inr }} | {{ r.pnl | inr }} | {{ r.pnl_pct | fmt }} | {{ r.weight_pct | fmt }} | {{ r.in_profit }} | {{ r.in_loss }} |
+{% endfor %}
+
+_All gains and losses are unrealised (on shares still held). Realised profit is not available: the holdings file has no sale transactions. Direct stocks only._
+{% else %}
+_No direct stocks in this snapshot._
+{% endif %}
+
+### Best and worst by fundamentals score
+{% if ranked %}
+| List | # | Stock | Sector | Score | PE | PEG | ROE % | ROCE % | P&L % | Value |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+{% for r in ranked %}
+| {{ r.list }} | {{ r.rank }} | {{ r.name }} | {{ r.sector }} | {{ r.score }} | {{ r.pe | fmt }} | {{ r.peg | fmt }} | {{ r.roe | fmt }} | {{ r.roce | fmt }} | {{ r.pnl_pct | fmt }} | {{ r.current_value | inr }} |
+{% endfor %}
+{% else %}
+_No scored stocks (fundamentals not fetched)._
+{% endif %}
+
+### Attractive PE and PEG by sector
+{% if picks %}
+| Sector | Stock | PE | Sector median PE | PEG | Score | ROE % | ROCE % | P&L % | Value |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+{% for r in picks %}
+| {{ r.sector }} | {{ r.name }} | {{ r.pe | fmt }} | {{ r.sector_median_pe | fmt }} | {{ r.peg | fmt }} | {{ r.score }} | {{ r.roe | fmt }} | {{ r.roce | fmt }} | {{ r.pnl_pct | fmt }} | {{ r.current_value | inr }} |
+{% endfor %}
+{% else %}
+_No stock passes the screen._
+{% endif %}
+
+_Attractive = PEG above 0 and at most {{ screen.max_peg }}, PE at most {{ screen.pe_vs_sector_median }} x the median PE of your stocks in the sector, score at least {{ screen.min_score }}; up to {{ screen.per_sector }} per sector, sectors with fewer than {{ screen.min_sector_stocks }} stocks with a PE skipped. A low PE or PEG can reflect one-off profits or real risk. These screen only what you hold, to evaluate. They are not buy or sell advice._
+
+## 5. Mutual funds: Zerodha Coin
+| Fund | Bucket | Value | Weight | P&L % | NAV | NAV date | Expense % | Expense as of | 1y | 3y CAGR | 5y CAGR | Max DD 3y | Research |
+|---|---|---:|---:|---:|---:|---|---:|---|---:|---:|---:|---:|---|
+{% for h in mf %}
+{% set m = mfm.get(h.isin) %}
+| {{ h.name | replace(' - DIRECT PLAN', '') }} | {{ h.bucket }} | {{ h.current_value | inr }} | {{ h.weight_pct }}% | {{ h.pnl_pct | fmt }} | {{ m.nav if m and m.nav else '-' }} | {{ m.nav_date if m and m.nav_date else '-' }} | {{ m.expense_ratio | fmt if m else '-' }} | {{ m.expense_as_of if m and m.expense_as_of else '-' }} | {{ m.ret_1y | fmt if m else '-' }} | {{ m.cagr_3y | fmt if m else '-' }} | {{ m.cagr_5y | fmt if m else '-' }} | {{ m.max_drawdown_3y | fmt if m else '-' }} | [VR]({{ h.links.valueresearch }}) · [TT]({{ h.links.tickertape }}) |
+{% endfor %}
+
+### Rolling returns (average annualised %, with number of windows)
+| Fund | 1y rolling | Windows | 3y rolling | Windows | 5y rolling | Windows |
+|---|---:|---:|---:|---:|---:|---:|
+{% for h in mf %}
+{% set m = mfm.get(h.isin) %}
+| {{ h.name | replace(' - DIRECT PLAN', '') }} | {{ m.roll_1y | fmt if m else '-' }} | {{ m.roll_1y_n if m else '-' }} | {{ m.roll_3y | fmt if m else '-' }} | {{ m.roll_3y_n if m else '-' }} | {{ m.roll_5y | fmt if m else '-' }} | {{ m.roll_5y_n if m else '-' }} |
+{% endfor %}
+
+_Rolling return: the mean of every 1, 3 or 5-year window in the fund's NAV history. History length differs by fund. Expense ratios are hand-filled in config/mf_manual.yaml._
+
+---
+_Educational analysis generated from your holdings file and public data (screener.in, AMFI, mfapi.in). Not investment advice. Verify before acting; consider tax impact (LTCG/STCG, exit loads) of any switch._

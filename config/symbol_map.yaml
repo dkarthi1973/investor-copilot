@@ -1,0 +1,140 @@
+# ICICI Direct uses its own 6-char stock codes (AMARAJ, PRILI ...) which are NOT NSE symbols.
+# This map pins the screener.in slug + sector for each code. If `screener` is omitted the
+# client searches screener by ISIN, then name, and caches the slug for 90 days.
+# `verify: true` = slug is a best guess; confirm once by opening https://www.screener.in/company/<slug>/
+# Lookup order: pinned `screener` slug -> ISIN search -> company-name match (investor/names.py).
+# You only need an entry here when both searches fail. Entries persist across file uploads.
+# name_aliases: broker abbreviations the name match cannot work out by itself.
+name_aliases:
+  PAX: PASSENGER
+# sector_groups: broad sector -> the detailed names that count towards it (symbol_map sectors and
+# Screener industries). The concentration rule and reports use the broad sector. A name that is not
+# listed here counts as its own sector, so add new industries to the right group.
+sector_groups:
+  "Automobile & Auto Components":
+    - "Auto Components"
+    - "Auto Components & Equipments"
+    - "Auto Components - Batteries"
+    - "Tyres & Rubber Products"
+    - "2/3 Wheelers"
+    - "EV / 2-Wheelers"
+    - "Passenger Cars & Utility Vehicles"
+    - "Commercial Vehicles"
+    - "Tractors"
+  "Healthcare":
+    - "Pharmaceuticals"
+    - "Biotechnology"
+    - "Hospital"
+    - "Healthcare Service Provider"
+    - "Healthcare Research, Analytics & Technology"
+    - "Pharmacy Retail"
+  "Information Technology":
+    - "Computers - Software & Consulting"
+    - "Computers Hardware & Equipments"
+    - "IT Enabled Services"
+    - "Software Products"
+  "Financial Services":
+    - "Private Sector Bank"
+    - "Public Sector Bank"
+    - "Life Insurance"
+    - "Investment Company"
+  "Chemicals":
+    - "Specialty Chemicals"
+    - "Commodity Chemicals"
+    - "Dyes And Pigments"
+    - "Pesticides & Agrochemicals"
+    - "Petrochemicals"
+  "Consumer Durables":
+    - "Paints"
+    - "Gems, Jewellery And Watches"
+    - "Consumer Electronics"
+    - "Household Appliances"
+    - "Footwear"
+    - "Sanitary Ware"
+    - "Ceramics"
+  "FMCG":
+    - "Diversified FMCG"
+    - "Packaged Foods"
+    - "Dairy Products"
+    - "Other Beverages"
+    - "Other Food Products"
+    - "Other Agricultural Products"
+    - "Personal Care"
+    - "Sugar"
+    - "Tea & Coffee"
+  "Consumer Services":
+    - "Diversified Retail"
+    - "E-Retail/ E-Commerce"
+    - "Restaurants"
+    - "Hotels & Resorts"
+    - "Trading & Distributors"
+  "Capital Goods":
+    - "Aerospace & Defense"
+    - "Cables - Electricals"
+    - "Compressors, Pumps & Diesel Engines"
+    - "Heavy Electrical Equipment"
+    - "Other Electrical Equipment"
+    - "Iron & Steel Products"
+    - "Plastic Products - Industrial"
+    - "Glass - Industrial"
+  "Metals & Mining":
+    - "Iron & Steel"
+    - "Ferro & Silica Manganese"
+    - "Industrial Minerals"
+  "Construction":
+    - "Civil Construction"
+  "Construction Materials":
+    - "Cement & Cement Products"
+  "Realty":
+    - "Real Estate Investment Trusts (REITs)"
+    - "Residential, Commercial Projects"
+  "Power":
+    - "Integrated Power Utilities"
+    - "Power Generation"
+  "Services":
+    - "Port & Port services"
+    - "Oil Storage & Transportation"
+  "Textiles":
+    - "Garments & Apparels"
+    - "Other Textile Products"
+  "Telecommunication":
+    - "Telecom - Equipment & Accessories"
+    - "Other Telecom Services"
+equity:
+  AMARAJ: {screener: "ARE&M",      sector: "Auto Components - Batteries", verify: true}
+  CRAAUT: {screener: "CRAFTSMAN",  sector: "Auto Components"}
+  EXIIND: {screener: "EXIDEIND",   sector: "Auto Components - Batteries"}
+  LGBALA: {screener: "LGBBROSLTD", sector: "Auto Components"}
+  MANDEV: {screener: "WARDINMOBI", sector: "EV / 2-Wheelers"}  # ISIN search finds nothing on screener
+  MININD: {screener: "UNOMINDA",   sector: "Auto Components"}
+  MOTSU:  {screener: "MSUMI",      sector: "Auto Components"}
+  MOTSUM: {screener: "MOTHERSON",  sector: "Auto Components"}
+  PRILI:  {screener: "PRICOLLTD",  sector: "Auto Components"}
+  # Pinned 29 Nov 2026 from Screener search. No sector given: Screener's industry is used.
+  ADDPRO: {screener: "541865"}          # Add-Shop E-Retail Ltd
+  ASIPAI: {screener: "ASIANPAINT"}      # Asian Paints Ltd
+  CROGRE: {screener: "CGPOWER"}         # CG Power & Industrial Solutions Ltd
+  HEAGLO: {screener: "HCG"}             # Healthcare Global Enterprises Ltd
+  BROIND: {screener: "BIRET"}           # Brookfield India Real Estate Trust
+  LIC: {screener: "LICI"}               # Life Insurance Corporation of India
+  BEMLAN: {screener: "BLAL"}            # BEML Land Assets Ltd
+  TEXPIP: {screener: "TEXMOPIPES"}      # Texmo Pipes & Products Ltd
+  TATMOT: {screener: "TMPV"}            # Tata Motors Passenger Vehicles Ltd
+  GODPOW: {screener: "GPIL"}            # Godawari Power & Ispat Ltd
+  PROGAM: {screener: "PGHH"}            # Procter & Gamble Hygiene and Health Care Ltd
+  AVESUP: {screener: "DMART"}           # Avenue Supermarts Ltd
+  ELEENG: {screener: "ELECON"}          # Elecon Engineering Company Ltd
+  CLESCI: {screener: "CLEAN"}           # Clean Science & Technology Ltd
+  TATPOW: {screener: "TATAPOWER"}       # Tata Power Company Ltd
+  LLOMET: {screener: "LLOYDSME"}        # Lloyds Metals & Energy Ltd
+  APOHOS: {screener: "APOLLOHOSP"}      # Apollo Hospitals Enterprise Ltd
+  SUDCHE: {screener: "SUDARSCHEM"}      # Sudarshan Chemical Industries Ltd
+  CONPRI: {screener: "CONTROLPR"}       # Control Print Ltd
+  VSTTIL: {screener: "VSTTILLERS"}      # VST Tillers Tractors Ltd
+  ADVENZ: {screener: "ADVENZYMES"}      # Advanced Enzyme Technologies Ltd
+  KPRMIL: {screener: "KPRMILL"}         # K P R Mill Ltd
+  DIXTEC: {screener: "DIXON"}           # Dixon Technologies (India) Ltd
+  ORIGRE: {screener: "GREENPOWER"}      # Orient Green Power Company Ltd
+  # Added 29 Nov 2026. Sectors are the Screener industries; both already sit in sector_groups above.
+  PIIND:  {screener: "PIIND",    sector: "Pesticides & Agrochemicals"}      # P I Industries Ltd -> Chemicals
+  TUBIN:  {screener: "TIINDIA",  sector: "Auto Components & Equipments"}    # Tube Investments of India Ltd -> Automobile & Auto Components

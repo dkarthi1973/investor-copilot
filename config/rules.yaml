@@ -1,0 +1,52 @@
+# Investor rule-book. Every threshold the agent reasons with lives HERE, not in prompts.
+# Change a number -> re-run `python -m investor.cli health`. No code change needed.
+
+portfolio:
+  max_funds: 10                       # more funds than this = likely overlap / clutter
+  max_funds_per_bucket: 2             # e.g. 3 large-cap funds = same stocks, 3 expense ratios
+  max_single_stock_pct_of_equity: 20  # one stock vs. direct-equity book
+  max_sector_pct_of_equity: 40        # one sector vs. direct-equity book
+  max_single_fund_pct_of_mf: 20
+  max_thematic_pct_of_mf: 20          # sectoral + thematic + sector-index funds
+  max_smallcap_pct_of_mf: 25
+  max_international_pct_of_mf: 25
+  deep_loss_pct: -40                  # unrealised loss that demands a thesis review
+  big_winner_pct: 100                 # unrealised gain where position sizing should be checked
+  tiny_position_pct_of_total: 0.5     # positions too small to matter
+
+stock_scoring:                        # points; max total = 100
+  roe:        [{min: 20, pts: 20}, {min: 15, pts: 15}, {min: 10, pts: 7}]
+  roce:       [{min: 20, pts: 20}, {min: 15, pts: 15}, {min: 10, pts: 7}]
+  peg:        [{max: 1.0, pts: 20}, {max: 1.5, pts: 12}, {max: 2.0, pts: 5}]
+  promoter_holding: [{min: 50, pts: 15}, {min: 35, pts: 8}]
+  pe:         [{max: 25, pts: 10}, {max: 40, pts: 6}, {max: 60, pts: 2}]
+  profit_cagr_3y: [{min: 15, pts: 10}, {min: 8, pts: 5}]
+  price_to_book: [{max: 4, pts: 5}, {max: 8, pts: 2}]
+  labels: {strong: 70, watch: 45}     # >=strong STRONG, >=watch WATCH, else WEAK
+  min_fields_for_score: 3
+
+stock_screens:                        # lists under the Stocks tab; they screen your holdings only
+  best_worst_n: 10                    # how many highest and lowest scores to list
+  per_sector: 3                       # attractive stocks shown per sector
+  max_peg: 1.0                        # attractive: 0 < PEG <= this ...
+  pe_vs_sector_median: 1.0            # ... and 0 < PE <= sector median PE x this
+  min_score: 70                       # ... and score at least this (70 = STRONG only)
+  min_sector_stocks: 3                # fewer stocks with a PE = no meaningful sector median
+
+mf_rolling:
+  min_windows: 250                    # fewer rolling windows (250 = about 1 year of NAV dates) -> average not shown
+
+mf_buckets:                           # first matching rule wins; matched on UPPER(name) + category
+  - {bucket: International, any: ["NASDAQ", "US SPECIFIC", "TAIWAN", "GLOBAL", "INTERNATIONAL", "S&P 500"]}
+  - {bucket: Sectoral/Thematic, any: ["SECTORAL", "THEMATIC", "DEFENCE", "CAPITAL MARKETS", "PHARMA", "TECHNOLOGY", "DIGITAL", "BANKING", "INFRA", "BUSINESS CYCLE"]}
+  - {bucket: Small Cap, any: ["SMALL CAP"]}
+  - {bucket: Mid Cap, any: ["MID CAP", "MIDCAP"], none: ["LARGE & MID", "LARGE & MIDCAP"]}
+  - {bucket: Large & Mid Cap, any: ["LARGE & MID", "LARGE & MIDCAP"]}
+  - {bucket: Large Cap, any: ["LARGE CAP", "NIFTY 50", "BLUECHIP"]}
+  - {bucket: Flexi/Multi Cap, any: ["FLEXI CAP", "MULTI CAP", "FOCUSED"]}
+  - {bucket: Hybrid/Debt, any: ["HYBRID", "DEBT", "LIQUID", "GILT", "BOND"]}
+
+mf_themes:                            # funds sharing a theme key are flagged as overlapping
+  defence: ["DEFENCE"]
+  us_equity: ["NASDAQ", "US SPECIFIC", "S&P 500"]
+  technology: ["TECHNOLOGY", "DIGITAL"]
